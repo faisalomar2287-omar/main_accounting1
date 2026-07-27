@@ -13,6 +13,7 @@ if (isset($_POST['submit'])) {
     if (!empty($_POST['name'])) {
         $name = $_POST['name'];
         $type = $_POST['type'];
+        
         $query = "insert into categories (name,type) values('$name','$type')";
         $result = mysqli_query($con, $query);
         echo "
