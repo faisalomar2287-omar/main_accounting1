@@ -15,6 +15,7 @@ $query2 = "SELECT * from system_setting order by id DESC limit 1";
 $result2 = mysqli_query($con, $query2);
 $row = mysqli_fetch_assoc($result2);
 
+
 $sid = $row['id'];
 $s_roznamch = $row['S_roznamch'];
 $s_item_img = $row['S_item_img'];
