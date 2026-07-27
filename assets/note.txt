@@ -1,0 +1,14 @@
+
+    Update Table From 2025-04-01 ---------------------------------
+    
+    system_setting (kameshan)
+    system_setting (omda_parchon)
+    order_details (checkbox)
+    purchase_details (checkbox)
+
+    customer (point)
+    reminder
+    mashinary (main_currency)
+    lock_balance
+    process_formula
+    process_formula_list
