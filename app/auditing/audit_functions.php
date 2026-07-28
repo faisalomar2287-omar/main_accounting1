@@ -23,10 +23,10 @@ function insert_audit($table_name, $row_id, $new_value, $old_value, $changed_by,
         if ($action == 0) {
             $old_value_escaped = mysqli_real_escape_string($con, $old_value_json);
             $new_value_escaped = mysqli_real_escape_string($con, $new_value_json);
-        } else if ($action == 1) {
+        } else if ($action == 2) {
             $old_value_escaped = '';
             $new_value_escaped = mysqli_real_escape_string($con, $new_value_json);
-        } else if ($action == 2) {
+        } else if ($action == 1) {
             $old_value_escaped = mysqli_real_escape_string($con, $old_value_json);
             $new_value_escaped = '';
         }

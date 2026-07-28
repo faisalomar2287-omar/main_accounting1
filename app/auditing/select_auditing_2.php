@@ -127,10 +127,10 @@ if (isset($_POST["name"])) {
             if ($action_id == 0) {
                 $action = 'ویرایش';
                 $icon = "<i class='fas fa-edit me-1'></i>";
-            } else if ($action_id == 1) {
+            } else if ($action_id == 2) {
                 $action = 'جدید';
                 $icon = "<i class='fas fa-plus me-1'></i>";
-            } else if ($action_id == 2) {
+            } else if ($action_id == 1) {
                 $action = 'حذف';
                 $icon = "<i class='fas fa-trash me-1'></i>";
             } else {
@@ -183,14 +183,14 @@ if (isset($_POST["name"])) {
                             <tr class="text-success"><th>جدید</th><td>' . $td . '</td></tr>
                             </table>
                         </div>';
-            } else if ($action_id == 1) {
+            } else if ($action_id == 2) {
                 $tr .= '<div class="col-10 card-body">
                             <table class="table table-sm ">
                             <tr style="background-color:white !important;"><th></th><th>' . $th . '</th></tr>
                             <tr class="text-success"><th>جدید</th><td>' . $td . '</td></tr>
                             </table>
                         </div>';
-            } else if ($action_id == 2) {
+            } else if ($action_id == 1) {
                 $tr .= '<div class="col-10 card-body">
                             <table class="table table-sm ">
                             <tr style="background-color:white !important;"><th></th><th>' . $th . '</th></tr>

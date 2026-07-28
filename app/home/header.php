@@ -7,6 +7,8 @@ if (!isset($_SESSION['u_id'])) {
 
 require_once('../../connection.php');
 
+require_once("../auditing/audit_functions.php");
+
 require_once('php.php'); ?>
 
 <html>
