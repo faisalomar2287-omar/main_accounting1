@@ -500,6 +500,17 @@
     </div>
     </a>';
 
+    // Activity -----------------------------------------------------------------
+    $_SESSION['title'] == 'بررسی' ? $active = 'active_page' : $active = '';
+    echo '<a href="../auditing/auditing.php" class="one_menu">
+    <div class="pe-2">
+      <div class="d-flex align-items-center gap-2 py-2 ps-3 ' . $active . '">
+        <div class="menu_logo"><i class="fa-solid fa-layer-group"></i></div>
+        <div>بررسی</div>
+      </div>
+    </div>
+    </a>';
+
     // Setting --------------------------------------------------------
     if ($_SESSION['setting'] == 1 || $_SESSION['expaire'] == 1 || $s_nuskha_pushtiban == 1) {
       echo '<div class="main_menu">

@@ -122,6 +122,22 @@ if (isset($_POST["name"])) {
                 $table_name = $row["table_name"];
             }
 
+            $action_id = $row["action"];
+            $icon = '';
+            if ($action_id == 0) {
+                $action = 'ویرایش';
+                $icon = "<i class='fas fa-edit me-1'></i>";
+            } else if ($action_id == 1) {
+                $action = 'جدید';
+                $icon = "<i class='fas fa-plus me-1'></i>";
+            } else if ($action_id == 2) {
+                $action = 'حذف';
+                $icon = "<i class='fas fa-trash me-1'></i>";
+            } else {
+                $action = '';
+                $icon = '';
+            }
+
             $current_edit_id = $row["edit_id"];
             $is_same_as_previous = ($current_edit_id == $last_edit_id);
 
@@ -129,22 +145,20 @@ if (isset($_POST["name"])) {
                 // Close previous group's border (if any)
                 if ($last_edit_id !== null) {
                     $tr .= "</div>";   // close previous border
-                    
+
                     $last_edit_id = $current_edit_id;
                 }
 
                 // Open a new border for the new group
                 $tr .= "<div class='card group-wrapper shadow-sm  mb-3 border' style='border-radius: 10px; padding:0px;'>";
-
-                
             }
 
             $tr .= '<div name="edit"  class="d-flex justify-content-center align-items-center row inner_container">';
-            
-            if(!$is_same_as_previous){
-                $tr.= '<div class=" card-header  row container text-muted d-flex justify-content-center align-items-center text-center" style="border-radius: 10px; padding:0px 0px !important;">';
 
-                $tr .= "<div class='col-2 d-flex gap-1'><i class='fas fa-edit me-1'></i><div>ویرایش</div></div>";
+            if (!$is_same_as_previous) {
+                $tr .= '<div class=" card-header  row container text-muted d-flex justify-content-center align-items-center text-center" style="border-radius: 10px; padding:0px 0px !important;">';
+
+                $tr .= "<div class='col-2 d-flex gap-1'>$icon<div>$action</div></div>";
                 $tr .= '<input type="hidden" name="" value="' . $row["table_name"] . ',' . $row["edit_id"] . '" >';
                 $tr .= '<div class="col-2">' . ++$id_counter . ' <i class="fas fa-id-card"></i></div>';
                 $tr .= '<div class="col-2">' . $table_name . ' <i class="fas fa-table"></i></div>';
@@ -158,26 +172,41 @@ if (isset($_POST["name"])) {
                 $tr .= "</div>";
 
                 $tr .= '</div>';
-                
             }
-            
-            $tr .= '<div class="col-10 card-body">
-                        <table class="table table-sm ">
-                        <tr style="background-color:white !important;"><th></th><th>' . $th . '</th></tr>
-                        <tr class="text-danger" style="background-color: !important;"><th>گذشته</th><td>' . $old_td . '</td></tr>
-                        <tr class="text-success"><th>جدید</th><td>' . $td . '</td></tr>
-                        </table>
-                    </div>';
+
+
+            if ($action_id == 0) {
+                $tr .= '<div class="col-10 card-body">
+                            <table class="table table-sm ">
+                            <tr style="background-color:white !important;"><th></th><th>' . $th . '</th></tr>
+                            <tr class="text-danger" style="background-color: !important;"><th>گذشته</th><td>' . $old_td . '</td></tr>
+                            <tr class="text-success"><th>جدید</th><td>' . $td . '</td></tr>
+                            </table>
+                        </div>';
+            } else if ($action_id == 1) {
+                $tr .= '<div class="col-10 card-body">
+                            <table class="table table-sm ">
+                            <tr style="background-color:white !important;"><th></th><th>' . $th . '</th></tr>
+                            <tr class="text-success"><th>جدید</th><td>' . $td . '</td></tr>
+                            </table>
+                        </div>';
+            } else if ($action_id == 2) {
+                $tr .= '<div class="col-10 card-body">
+                            <table class="table table-sm ">
+                            <tr style="background-color:white !important;"><th></th><th>' . $th . '</th></tr>
+                            <tr class="text-danger" style="background-color: !important;"><th>گذشته</th><td>' . $old_td . '</td></tr>
+                            </table>
+                        </div>';
+            }
 
             $tr .= '</div>';
 
-            if(!$is_same_as_previous){
-                
+            if (!$is_same_as_previous) {
             }
 
-        //    if ($last_edit_id !== null) {
-        //         $tr .= "</div>";
-        //     }
+            //    if ($last_edit_id !== null) {
+            //         $tr .= "</div>";
+            //     }
 
             if (isset($_POST["edit_id"])) {
                 // $div .= '
@@ -197,7 +226,6 @@ if (isset($_POST["name"])) {
         }
         // echo $tr;
     }
-
 }
 
 function parsing_values($values, $check_values)
@@ -249,9 +277,7 @@ include '../home/javascript.php';
 
 <script>
     $(document).ready(function() {
-            // Example: after you append the response, call initToggleStates()
-            // Or use MutationObserver to detect new content.
+        // Example: after you append the response, call initToggleStates()
+        // Or use MutationObserver to detect new content.
     });
 </script>
-
-
