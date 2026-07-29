@@ -46,6 +46,11 @@ if (isset($_POST["name"])) {
             $userSearch = $_POST["userSearch"];
             $userSearch = " and user.u_name like '%" . $_POST["userSearch"] . "%'";
         }
+         $crud_type = '';
+        if(isset($_POST["crud_type"])){
+            $crud_type = $_POST["crud_type"];
+            $crud_type = " and a.action like '%" . $_POST["crud_type"] . "%'";
+        }
 
         $edit_id_search = '';
         if (isset($_POST["edit_id"])) {
@@ -53,19 +58,31 @@ if (isset($_POST["name"])) {
             $edit_id_search = " and edit_id = $edit_id_search";
         }
 
+       
+
         $sql = "SELECT 
         a.*,
         c_old.name as old_customer_name,
         c_new.name as new_customer_name,
+
         comp_old.name as old_company_name,
         comp_new.name as new_company_name,
+
+        new_curr.currency as new_currency,
+        old_curr.currency as old_currency,
+
         user.u_name as user_name
     
         FROM auditing a
         LEFT JOIN customers c_old ON c_old.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(a.old_value,'$.customer')) AS UNSIGNED)
         LEFT JOIN customers c_new ON c_new.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(a.new_value,'$.customer')) AS UNSIGNED)
+
         LEFT JOIN companies comp_old ON comp_old.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(a.old_value,'$.company')) AS UNSIGNED)
         LEFT JOIN companies comp_new ON comp_new.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(a.new_value,'$.company')) AS UNSIGNED)
+
+        LEFT JOIN currency new_curr on new_curr.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(a.new_value,'$.fname')) AS UNSIGNED)
+        LEFT JOIN currency old_curr on old_curr.id = CAST(JSON_UNQUOTE(JSON_EXTRACT(a.old_value,'$.fname')) AS UNSIGNED)
+        
         LEFT JOIN user  ON user.u_id = a.changed_by
     
         where 1=1 
@@ -73,6 +90,7 @@ if (isset($_POST["name"])) {
         $userSearch 
         $tableSearch
         $edit_id_search
+        $crud_type
 
         ORDER BY a.event_time DESC
         limit $row_number offset $show_row
@@ -105,11 +123,18 @@ if (isset($_POST["name"])) {
         $rowspan_used = false;
 
         foreach ($rows as $index => $row) {
-            $th = parsing_values($row["new_value"], $row['new_customer_name'] . ',' . $row['new_company_name'])[0];
-            $td = parsing_values($row["new_value"], $row['new_customer_name'] . ',' . $row['new_company_name'])[1];
+        $action = $row["action"];
+        if($action == 0){
+            $th = parsing_values($row["new_value"], $row['new_customer_name'] . ',' . $row['new_company_name'] . ','. $row["new_currency"])[0];
+            $td = parsing_values($row["new_value"], $row['new_customer_name'] . ',' . $row['new_company_name']. ','. $row["new_currency"])[1];
 
-            $old_th = parsing_values($row["old_value"], $row['old_customer_name'] . ',' . $row['old_company_name'])[0];
-            $old_td = parsing_values($row["old_value"], $row['old_customer_name'] . ',' . $row['old_company_name'])[1];
+            $old_th = parsing_values($row["old_value"], $row['old_customer_name'] . ',' . $row['old_company_name']. ','. $row["old_currency"])[0];
+            $old_td = parsing_values($row["old_value"], $row['old_customer_name'] . ',' . $row['old_company_name']. ','. $row["old_currency"])[1];
+        } else if($action == 1){
+
+            $th = parsing_values($row["old_value"], $row['old_customer_name'] . ',' . $row['old_company_name']. ','. $row["old_currency"])[0];
+            $old_td = parsing_values($row["old_value"], $row['old_customer_name'] . ',' . $row['old_company_name']. ','. $row["old_currency"])[1];
+        }
 
             $table_name = '';
             if ($row["table_name"] == "order_details") {
@@ -126,13 +151,13 @@ if (isset($_POST["name"])) {
             $icon = '';
             if ($action_id == 0) {
                 $action = 'ویرایش';
-                $icon = "<i class='fas fa-edit me-1'></i>";
+                $icon = "<i class='fas fa-edit me-1 text-warning'></i>";
             } else if ($action_id == 2) {
                 $action = 'جدید';
-                $icon = "<i class='fas fa-plus me-1'></i>";
+                $icon = "<i class='fas fa-plus me-1 text-success'></i>";
             } else if ($action_id == 1) {
                 $action = 'حذف';
-                $icon = "<i class='fas fa-trash me-1'></i>";
+                $icon = "<i class='fas fa-trash me-1 text-danger'></i>";
             } else {
                 $action = '';
                 $icon = '';
@@ -241,21 +266,12 @@ function parsing_values($values, $check_values)
         if ($key == "customer") {
             $value = $check_values[0] ? $check_values[0] : $value;
             $key = "مشتری";
-        } else if ($key == 'نوعیت') {
-            $value = $value == 0 ? "آمد" : "رفت";
-            $key = "نوعیت";
-        } else if ($key == 'dakhl') {
-            $value = $value == 0 ? 'رسید کمیشن' : 'هیچ دخل';
-            $key = "دخل";
         } else if ($key == 'company') {
             $value = $check_values[1] ? $check_values[1] : $value;
             $key = "کمپنی ها";
-        } else if ($key == 'دخل') {
-            $value = $value == 2 ? 'دالری' : "افغانی";
-            $key = " دخل";
-        } else if ($key == 'نوعیت رسید کمپنی ها') {
-            $value = $value == 'raft' ? 'آمد' : "رفت";
-            $key = "نوعیت";
+        } else if($key == 'fname'){
+            $value = $check_values[2];
+            $key = 'ارز';
         }
         // else if ($key == "Item ID") {
         //     $value = $check_values[1] ? $check_values[1] : $value;

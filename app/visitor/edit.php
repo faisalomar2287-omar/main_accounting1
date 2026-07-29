@@ -30,6 +30,15 @@ if ($status == 1) {
     $selected3 = "selected";
 }
 
+$old_update = [
+    'دخل' => $name,
+    'حالت' => $status,
+    'fname' => $currency,
+    'تفصیل' => $description,
+    'بیلانس اولیه' => $initial_belance,
+    'تاریخ' => $date
+];
+
 
 
 if (isset($_POST['submit'])) {
@@ -42,6 +51,17 @@ if (isset($_POST['submit'])) {
 
     $query = "update employees set name='$name', status = '$type',  fname = '$currency', job='$description', initial_belance = '$initial_belance' , start_date = '$date' where id='$updateid'";
     $result = mysqli_query($con, $query);
+
+    $new_update = [
+        'دخل' => $name,
+        'حالت' => $type,
+        'fname' => $currency,
+        'تفصیل' => $description,
+        'بیلانس اولیه' => $initial_belance,
+        'تاریخ' => $date
+    ];
+
+    insert_audit("دخل", $updateid, $new_update, $old_update, $_SESSION["u_id"], select_last_id() + 1, 0);
 
     echo "
         <script>
@@ -120,7 +140,7 @@ if (isset($_POST['submit'])) {
             </div>
 
             <div class="text-left"><input class="btn btn-success fit-content" type='submit' name='submit' value='بروزرسانی'></div>
-        
+
         </form>
     </div>
 

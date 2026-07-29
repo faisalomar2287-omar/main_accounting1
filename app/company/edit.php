@@ -22,6 +22,15 @@ $description = $row['description'];
 $initial_belance = $row['initial_belance'];
 $currency = $row['currency'];
 
+
+$old_update = [
+    'نام کمپنی' => $name,
+    'تلفن' => $phone,
+    'مشخصات' => $description,
+    'معاملات اولیه' => $initial_belance
+];
+
+
 ?>
 
 <div class="box">
@@ -104,7 +113,7 @@ $currency = $row['currency'];
 <?php include('../home/footer.php'); ?>
 
 <script>
-     $('#initial_belance').focus().select();
+    $('#initial_belance').focus().select();
 </script>
 
 </body>
@@ -123,6 +132,16 @@ if (isset($_POST['submit'])) {
     $result = mysqli_query($con, $query);
 
     $new_id = $updateid + 1;
+
+
+    $new_update = [
+        'نام کمپنی' => $newname,
+        'تلفن' => $phone,
+        'مشخصات' => $description,
+        'معاملات اولیه' => $initial_belance
+    ];
+
+    insert_audit("کمپنی", $updateid, $new_update, $old_update, $_SESSION["u_id"], select_last_id() + 1, 0);
 
     echo "
         <script>

@@ -78,6 +78,15 @@ if (isset($_POST['filter'])) {
                 <input type="text" class="form-control form-control-sm" placeholder="...جستجو به اساس شخص" id="userSearch" name="userSearch">
                 <label for="userSearch">جستجو به اساس شخص</label>
             </div>
+            <div class="form-floating col-4 my-1 container justify-content-center">
+                <select name="crud_type" id="crud_type" class="form-select">
+                    <!-- <option value="" disabled selected>نوعیت</option> -->
+                    <option value="">همه</option>
+                    <option value="0">ویرایش</option>
+                    <option value="1">حذفیات</option>
+                </select>
+                <label for="crud_type">جستجو به اساس نوعیت</label>
+            </div>
         </div>
         <div class="d-flex gap-1 mb-2 no_print">
             <div><input type="button" class="btn btn-sm btn-warning" onclick="print();" value="چاپ"></div>
@@ -111,35 +120,36 @@ if (isset($_POST['filter'])) {
 
         </div>
     </div>
-    <div class="w-100 position-sticky bottom-0 container-fluid">
-        <?php
-        include '../home/paging.php';
-        ?>
-    </div>
-    <?php include '../home/footer.php'; ?>
+    <div class="w-100 position-sticky bottom-0 container-fluid"><?php include '../home/paging.php'; ?></div>
+    <?php include('../home/footer.php'); ?>
 
-    <script>
-        $(document).ready(function() {
+</div>
 
-            ajax = $.ajax({
-                type: 'POST',
-                url: 'select_auditing_2.php',
-                data: {
-                    row_number: $("#row_number").val(),
-                    page_number: $("#page_number").val(),
-                    idSearch: $("#idSearch").val(),
-                    tableSearch: $("#tableSearch").val(),
-                    userSearch: $("#userSearch").val(),
-                    name: "All"
-                },
-                success: function(data) {
-                    // console.log(data);
-                    $(".data_container").html(data);
-                    initial();
-                }
-            })
+<script>
+    $(document).ready(function() {
 
-            $("#idSearch, #tableSearch, #userSearch").on("input", function() {
+        const ajax =  $.ajax({
+            type: 'POST',
+            url: 'select_auditing_2.php',
+            data: {
+                row_number: $("#row_number").val(),
+                page_number: $("#page_number").val(),
+                idSearch: $("#idSearch").val(),
+                tableSearch: $("#tableSearch").val(),
+                userSearch: $("#userSearch").val(),
+                name: "All"
+            },
+            success: function(data) {
+                // console.log(data);
+                $(".data_container").html(data);
+                initial();
+            }
+        })
+
+        $("#idSearch, #tableSearch, #userSearch, #crud_type").on("input", function() {
+            if($("#crud_type") == -1){
+                ajax;
+            }else{
                 ajax = $.ajax({
                     type: 'POST',
                     url: 'select_auditing_2.php',
@@ -148,6 +158,7 @@ if (isset($_POST['filter'])) {
                         page_number: $("#page_number").val(),
                         idSearch: $("#idSearch").val(),
                         tableSearch: $("#tableSearch").val(),
+                        crud_type: $("#crud_type").val(),
                         userSearch: $("#userSearch").val(),
                         name: "All"
                     },
@@ -156,100 +167,103 @@ if (isset($_POST['filter'])) {
                         initial();
                     }
                 })
-            })
+            }
+        })
 
-            // $(document).on("click", ".row_id", function() {
-            //     var id = $(this).attr("value").split(",").valueOf()[1];
-            //     var table_name = $(this).attr("value").split(",").valueOf()[0];
-            //     console.log(id);
-            //     $.ajax({
-            //         type: 'POST',
-            //         url: 'select_auditing_2.php',
-            //         data: {
-            //             edit_id: id,
-            //             table_name:table_name,
-            //             name:""
-            //         },
-            //         success: function(data) {
-            //             $("#modal-body").html(data);
-            //             initial();
-            //         }
-            //     })
-            // })
 
-            $(document).on('click', '.toggle-btn', function(e) {
-                e.stopPropagation(); 
-                let $border = $(this).closest('.border');
-                let $cardBody = $border.find('.card-body');
-                $cardBody.slideToggle(500, function() {
-                    $border.find('.close_img, .open_img').toggle();
-                });
+        // $(document).on("click", ".row_id", function() {
+        //     var id = $(this).attr("value").split(",").valueOf()[1];
+        //     var table_name = $(this).attr("value").split(",").valueOf()[0];
+        //     console.log(id);
+        //     $.ajax({
+        //         type: 'POST',
+        //         url: 'select_auditing_2.php',
+        //         data: {
+        //             edit_id: id,
+        //             table_name:table_name,
+        //             name:""
+        //         },
+        //         success: function(data) {
+        //             $("#modal-body").html(data);
+        //             initial();
+        //         }
+        //     })
+        // })
+
+        $(document).on('click', '.toggle-btn', function(e) {
+            e.stopPropagation();
+            let $border = $(this).closest('.border');
+            let $cardBody = $border.find('.card-body');
+            $cardBody.slideToggle(500, function() {
+                $border.find('.close_img, .open_img').toggle();
             });
-
-            // $(document).on('click', '.all_toggle', function() {
-            //     let $tables = $(".card-body");
-            //     let border = $(this).closest(".border").find(".border");
-            //     border.css("padding", "0 !important");
-            //     $tables.toggle();
-            //     $('.close_img, .open_img').toggle();
-            //     // console.log($(".table").toggle());
-
-            // });
         });
 
-        function initial() {
-            $(".open_img").hide();
+        // $(document).on('click', '.all_toggle', function() {
+        //     let $tables = $(".card-body");
+        //     let border = $(this).closest(".border").find(".border");
+        //     border.css("padding", "0 !important");
+        //     $tables.toggle();
+        //     $('.close_img, .open_img').toggle();
+        //     // console.log($(".table").toggle());
+
+        // });
+    });
+
+    function initial() {
+        $(".open_img").hide();
+        $('.all_open_img').hide();
+    }
+
+    function openContainer(el) {
+        $(el).closest('.border').find('.open_img').show();
+        $(el).closest('.border').find('.close_img').hide();
+    }
+
+    function closeContainer(el) {
+        $(el).closest('.border').find('.open_img').hide();
+        $(el).closest('.border').find('.close_img').show();
+    }
+
+    function toggleContainer(el) {
+        $(el).closest('.border').find('.open_img').toggle();
+        $(el).closest('.border').find('.close_img').toggle();
+    }
+
+    function openContainerAll() {
+        // let tables = $(".card-body");
+        // tables.show();
+        // $('.all_open_img').hide();
+        // $('.all_close_img').show();
+        // $('.open_img').hide();
+        // $('.close_img').show();
+
+        $('.card-body').slideDown(500, function() {
+            $('.close_img').show();
+            $('.open_img').hide();
             $('.all_open_img').hide();
-        }
+            $('.all_close_img').show();
+        });
+    }
 
-        function openContainer(el) {
-            $(el).closest('.border').find('.open_img').show();
-            $(el).closest('.border').find('.close_img').hide();
-        }
+    function closeContainerAll() {
+        // let tables = $(".card-body");
+        // tables.hide();
+        // $('.all_open_img').show();
+        // $('.all_close_img').hide();
+        // $('.open_img').show();
+        // $('.close_img').hide();
 
-        function closeContainer(el) {
-            $(el).closest('.border').find('.open_img').hide();
-            $(el).closest('.border').find('.close_img').show();
-        }
+        $('.card-body').slideUp(300, function() {
+            $('.close_img').hide();
+            $('.open_img').show();
+            $('.all_open_img').show();
+            $('.all_close_img').hide();
+        });
+    }
+</script>
+    <?php include('../home/footer.php'); ?>
 
-        function toggleContainer(el) {
-            $(el).closest('.border').find('.open_img').toggle();
-            $(el).closest('.border').find('.close_img').toggle();
-        }
-
-        function openContainerAll() {
-            // let tables = $(".card-body");
-            // tables.show();
-            // $('.all_open_img').hide();
-            // $('.all_close_img').show();
-            // $('.open_img').hide();
-            // $('.close_img').show();
-
-            $('.card-body').slideDown(500, function() {
-                $('.close_img').show();
-                $('.open_img').hide();
-                $('.all_open_img').hide();
-                $('.all_close_img').show();
-            });
-        }
-
-        function closeContainerAll() {
-            // let tables = $(".card-body");
-            // tables.hide();
-            // $('.all_open_img').show();
-            // $('.all_close_img').hide();
-            // $('.open_img').show();
-            // $('.close_img').hide();
-
-            $('.card-body').slideUp(300, function() {
-                $('.close_img').hide();
-                $('.open_img').show();
-                $('.all_open_img').show();
-                $('.all_close_img').hide();
-            });
-        }
-    </script>
-</div>
 </body>
 
 </html>

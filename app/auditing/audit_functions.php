@@ -31,8 +31,33 @@ function insert_audit($table_name, $row_id, $new_value, $old_value, $changed_by,
             $new_value_escaped = '';
         }
 
-        $log_insert = "INSERT INTO auditing (table_name, row_id, new_value, old_value, event_time, changed_by, edit_id) 
+        $log_insert = "INSERT INTO auditing (table_name, row_id, new_value, old_value, event_time, changed_by, edit_id, action) 
                        VALUES ('$table_name_escaped', '$row_id_escaped', '$new_value_escaped', '$old_value_escaped', NOW(), '$changed_by_escaped',$edit_id, $action)";
         mysqli_query($con, $log_insert);
     }
+}
+
+
+function select_last_id(){
+    global $con;
+
+    $query = "select max(edit_id) as latest_edit_id from auditing";
+    $select = mysqli_query($con,$query);
+    $row = mysqli_fetch_assoc($select);
+
+    $latest_edit_id = $row["latest_edit_id"];
+
+    return $latest_edit_id;
+}
+
+
+function get_name($name , $table, $id_column ,$id){
+    global $con;
+
+    $query = "select $name from $table where $id_column = $id ";
+    $select = mysqli_query($con, $query);
+    $row = mysqli_fetch_assoc($select);
+
+    return $row[$name];
+
 }

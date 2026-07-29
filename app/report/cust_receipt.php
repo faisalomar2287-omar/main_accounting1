@@ -110,7 +110,7 @@ include('../home/menu.php');
         </table>
     </div>
 
- 
+
     <form class="modal fade overflow-auto" id="point_edit" method="post">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content bg-light px-2">
@@ -121,14 +121,14 @@ include('../home/menu.php');
                 <div class="modal-body">
                     <input type="hidden" name="customerId" id="customerId">
                     <div class="my-2">
-                    <select class="form-control" name="point" style="font-size: 1.5em;">
-                        <option value="***" >***</option>
-                        <option value="**" >**</option>
-                        <option value="*" >*</option>
-                        <option value="-">-</option>
-                        <option value="- -" >- -</option>
-                        <option value="- - -" >- - -</option>
-                    </select>
+                        <select class="form-control" name="point" style="font-size: 1.5em;">
+                            <option value="***">***</option>
+                            <option value="**">**</option>
+                            <option value="*">*</option>
+                            <option value="-">-</option>
+                            <option value="- -">- -</option>
+                            <option value="- - -">- - -</option>
+                        </select>
                     </div>
                 </div>
                 <hr>
@@ -139,17 +139,17 @@ include('../home/menu.php');
             </div>
         </div>
     </form>
-<?php
+    <?php
     if (isset($_POST['point_edit'])) {
-    $point = $_POST['point'];
-    $updateId = $_POST['customerId'];
-    
-   
-    $query2 = "update customers set point='$point' where id='$updateId'";
-    $result = mysqli_query($con, $query2);
+        $point = $_POST['point'];
+        $updateId = $_POST['customerId'];
 
 
-    echo "
+        $query2 = "update customers set point='$point' where id='$updateId'";
+        $result = mysqli_query($con, $query2);
+
+
+        echo "
         <script>
             function redirect(){
                 window.location='cust_receipt.php';
@@ -158,26 +158,26 @@ include('../home/menu.php');
             setTimeout('redirect()',0);
         </script>
         ";
-}
- 
-?>
+    }
 
-        
+    ?>
+
+
     <?php include('../home/paging.php'); ?>
 
 </div>
 
 <?php include('../home/footer.php'); ?>
 <script>
-     $(document).ready(function(){
-        $('.pointBtn').click(function(){
+    $(document).ready(function() {
+        $('.pointBtn').click(function() {
             var id = $(this).find('.cust_id').val();
             $('#customerId').val(id);
 
             var point = $(this).find('.point_v').val();
 
 
-        $('select[name=point]').val(point);
+            $('select[name=point]').val(point);
 
         });
     });

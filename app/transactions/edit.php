@@ -13,6 +13,31 @@ if (isset($_GET['id'])) {
     $updateid = $_GET['id'];
 }
 
+
+$query = "select * from transactions where id='$updateid'";
+$result = mysqli_query($con, $query);
+$row = mysqli_fetch_assoc($result);
+$from = $row['from'];
+$amount_from = $row['amount_from'];
+$rate = $row['rate'];
+$for = $row['for'];
+$amount_for = $row['amount_for'];
+$date = $row['date'];
+
+
+$old_budget_from = get_name("name", "employees", "id", $from);
+$old_budget_for = get_name("name", "employees", "id", $for);
+
+$old_update = [
+    'از دخل' => $old_budget_from,
+    'مقدار از' => $amount_from,
+    'نرخ' => $rate,
+    'به دخل' => $old_budget_for,
+    'مقدار به' => $amount_for,
+    'تاریخ' => $date
+];
+
+
 if (isset($_POST['submit'])) {
     $from = $_POST['from'];
     $amount_from = $_POST['amount_from'];
@@ -23,6 +48,22 @@ if (isset($_POST['submit'])) {
 
     $query = "update transactions set transactions.from ='$from', date_shamsi = '$date_shamsi', amount_from = '$amount_from', rate = '$rate', transactions.for='$for' , amount_for = '$amount_for', date = '$date_shamsi'  where id='$updateid'";
     $result = mysqli_query($con, $query);
+
+    $budget_from = get_name("name", "employees", "id", $from);
+    $budget_for = get_name("name", "employees", "id", $for);
+
+    $new_update = [
+        'از دخل' => $budget_from,
+        'مقدار از' => $amount_from,
+        'نرخ' => $rate,
+        'به دخل' => $budget_for,
+        'مقدار به' => $amount_for,
+        'تاریخ' => $date
+    ];
+
+    insert_audit("انتقالات پولی", $updateid, $new_update, $old_update, $_SESSION["u_id"], select_last_id() + 1, 0);
+
+
     echo "
         <script>
             function redirect(){
